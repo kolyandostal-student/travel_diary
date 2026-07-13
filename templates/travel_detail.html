@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}{{ travel.title }} - Дневник путешествий{% endblock %}
+
+{% block content %}
+<div class="travel-detail">
+    <a href="{{ url_for('index') }}" class="back-link">← Назад к списку</a>
+    
+    {% if travel.image_filename %}
+    <div class="detail-image">
+        <img src="{{ url_for('static', filename='uploads/' + travel.image_filename) }}" alt="{{ travel.title }}">
+    </div>
+    {% endif %}
+    
+    <div class="detail-content">
+        <h1>{{ travel.title }}</h1>
+        
+        <div class="detail-meta">
+            <span class="author">✍️ {{ author.username }}</span>
+            <span class="date">📅 {{ travel.created_at.strftime('%d.%m.%Y') }}</span>
+        </div>
+        
+        <div class="detail-info">
+            <div class="info-item">
+                <span class="icon">📍</span>
+                <div>
+                    <strong>Место</strong>
+                    <p>{{ travel.location }}</p>
+                </div>
+            </div>
+            
+            <div class="info-item">
+                <span class="icon">📅</span>
+                <div>
+                    <strong>Даты</strong>
+                    <p>{{ travel.start_date.strftime('%d.%m.%Y') }} - {{ travel.end_date.strftime('%d.%m.%Y') }}</p>
+                </div>
+            </div>
+            
+            {% if travel.cost %}
+            <div class="info-item">
+                <span class="icon">💰</span>
+                <div>
+                    <strong>Стоимость</strong>
+                    <p>{{ travel.cost }} ₽</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        {% if travel.places_to_visit %}
+        <div class="detail-places">
+            <h3>🗺️ Места для посещения</h3>
+            <div class="places-list">
+                {{ travel.places_to_visit | replace('\n', '<br>') | safe }}
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="detail-description">
+            <h3>Описание путешествия</h3>
+            <p>{{ travel.description }}</p>
+        </div>
+        
+        {% if session.user_id and session.user_id|int == travel.user_id %}
+        <div class="detail-actions">
+            <form method="POST" action="{{ url_for('delete_travel', travel_id=travel.id) }}" onsubmit="return confirm('Вы уверены, что хотите удалить это путешествие?');">
+                <button type="submit" class="btn-danger">️ Удалить путешествие</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

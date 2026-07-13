@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Все путешествия - Дневник путешествий{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🌏 Все путешествия</h1>
+    <p>Исследуйте мир вместе с другими путешественниками</p>
+</div>
+
+{% if travels %}
+<div class="travels-grid">
+    {% for travel in travels %}
+    <div class="travel-card">
+        {% if travel.image_filename %}
+        <div class="travel-image">
+            <img src="{{ url_for('static', filename='uploads/' + travel.image_filename) }}" alt="{{ travel.title }}">
+        </div>
+        {% else %}
+        <div class="travel-image travel-image-placeholder">
+            <span>📷</span>
+        </div>
+        {% endif %}
+        
+        <div class="travel-content">
+            <h3>{{ travel.title }}</h3>
+            <p class="location">📍 {{ travel.location }}</p>
+            <p class="dates">📅 {{ travel.start_date.strftime('%d.%m.%Y') }} - {{ travel.end_date.strftime('%d.%m.%Y') }}</p>
+            
+            {% if travel.cost %}
+            <p class="cost">💰 {{ travel.cost }} ₽</p>
+            {% endif %}
+            
+            {% if travel.places_to_visit %}
+            <p class="places-preview">🗺️ Мест для посещения: {{ travel.places_to_visit.split('\n') | select('defined') | list | length }}</p>
+            {% endif %}
+            
+            <p class="description">{{ travel.description[:100] }}{% if travel.description|length > 100 %}...{% endif %}</p>
+            
+            <a href="{{ url_for('travel_detail', travel_id=travel.id) }}" class="btn-details">Подробнее →</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="no-travels">
+    <p>😔 Пока нет путешествий. Будьте первым!</p>
+    {% if session.user_id %}
+    <a href="{{ url_for('create_travel') }}" class="btn-primary">Добавить первое путешествие</a>
+    {% else %}
+    <a href="{{ url_for('register') }}" class="btn-primary">Зарегистрироваться</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
